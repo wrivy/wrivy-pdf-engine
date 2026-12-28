@@ -1,0 +1,80 @@
+{
+  "name": "wrivy-pdf-engine",
+  "version": "2.0.1",
+  "description": "Native PDF content-editing engine: true paragraph rewrite with source fonts, overlap-safe object editing, annotations, forms, redaction, page operations. One API in-process and in a worker. Pure JavaScript kernel, PDFium (BSD) rasteriser.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=20.10"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./worker-client": {
+      "types": "./types/worker-client.d.ts",
+      "default": "./src/worker-client.mjs"
+    },
+    "./worker": "./src/worker.mjs",
+    "./ocr": {
+      "types": "./types/ocr.d.ts",
+      "default": "./src/ocr.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./types/index.d.ts",
+  "files": [
+    "src",
+    "runtime",
+    "types",
+    "licenses",
+    "scripts/build-encodings.mjs",
+    "scripts/build-glyph-fallback.mjs",
+    "scripts/build-scripts-table.mjs",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/API.md",
+    "docs/errors.md",
+    "docs/guide.md",
+    "docs/ocr.md",
+    "docs/roadmap.md",
+    "docs/worker.md",
+    "LICENSE",
+    "COMMERCIAL-LICENSE.md",
+    "CONTRIBUTING.md"
+  ],
+  "sideEffects": false,
+  "peerDependencies": {
+    "tesseract.js": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "tesseract.js": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/sdk/*.test.mjs tests/engine/*.test.mjs",
+    "test:sdk": "node --test tests/sdk/*.test.mjs",
+    "test:engine": "node --test tests/engine/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node scripts/build.mjs",
+    "pack:release": "node scripts/build.mjs && cd dist && npm pack",
+    "test:browser": "node tests/browser/run.mjs",
+    "examples": "node scripts/run-examples.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wrivy/wrivy-pdf-engine.git"
+  },
+  "homepage": "https://github.com/wrivy/wrivy-pdf-engine#readme",
+  "bugs": {
+    "url": "https://github.com/wrivy/wrivy-pdf-engine/issues"
+  },
+  "author": "Wrivy <support@wrivy.com>"
+}

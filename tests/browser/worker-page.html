@@ -1,0 +1,36 @@
+<!-- Copyright (C) 2026 Wrivy. SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html><meta charset="utf-8" />
+<script type="module">
+  import { PdfEngineWorker } from "../../src/worker-client.mjs";
+  import { syntheticPdf } from "../fixtures/synthetic.mjs";
+  window.run = async () => {
+    const engine = await PdfEngineWorker.create({ fontFetch: false, rasterEncoding: "bmp", readerWorkers: 1 });
+    const bytes = syntheticPdf().buffer;
+    const doc = await engine.open(bytes);
+    const pages = await doc.pageCount;
+    const { paragraphs } = await doc.analyzePage(0);
+    const p = paragraphs.find((x) => x.text.trim().length > 10);
+    const r = await doc.editParagraph({ ...p, page: 0, ids: [p.id], runs: [{ text: "\u6D4F\u89C8\u5668 Worker \u7F16\u8F91\u6210\u529F مرحبا", style: p.runs[0].style }] }, { snapshot: { scale: 1 } });
+    const png = await doc.renderPage(0, { scale: 1 });
+    const region = await doc.renderRegion(0, { scale: 1, clip: [0, 0, 64, 64] });
+    const out = await doc.save();
+    const check = await engine.open(out);
+    const text = await check.extractText();
+    let code = null;
+    try {
+      await doc.renderPage(9);
+    } catch (e) {
+      code = e.code;
+    }
+    engine.terminate();
+    return {
+      pages,
+      pngBytes: png.length,
+      outBytes: out.length,
+      edited: text.includes("\u6D4F\u89C8\u5668 Worker \u7F16\u8F91\u6210\u529F"),
+      revision: !!r.revision,
+      bmp: region.bmp instanceof Blob,
+      errorCode: code,
+    };
+  };
+</script>

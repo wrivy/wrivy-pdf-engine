@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tgz
+tests/output/
+keys/
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+.DS_Store

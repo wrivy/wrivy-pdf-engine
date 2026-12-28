@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Copyright (C) 2026 Wrivy. SPDX-License-Identifier: AGPL-3.0-only -->
+<meta charset="utf-8" />
+<title>Wrivy PDF Engine: browser example</title>
+<!-- Serve the SDK package root over HTTP (WASM and module workers need it), e.g.
+     npx http-server . -p 8080  →  http://localhost:8080/examples/browser/ -->
+<input type="file" id="file" accept="application/pdf" />
+<button id="go" disabled>Rewrite first paragraph</button>
+<button id="hl" disabled>Highlight “the”</button>
+<pre id="log"></pre>
+<img id="preview" style="max-width: 100%; border: 1px solid #ccc" />
+<script type="module">
+  import { PdfEngineWorker } from "../../src/worker-client.mjs";
+  const log = (s) => (document.getElementById("log").textContent += s + "\n");
+  const engine = await PdfEngineWorker.create({ rasterEncoding: "rgba" });
+  engine.onFontNotice((n) => log(n.message));
+  log("engine ready");
+  let doc;
+  const show = async () => {
+    const png = await doc.renderPage(0, { scale: 1.25 });
+    document.getElementById("preview").src = URL.createObjectURL(new Blob([png], { type: "image/png" }));
+  };
+  document.getElementById("file").onchange = async (e) => {
+    try {
+      doc = await engine.open(await e.target.files[0].arrayBuffer());
+    } catch (err) {
+      return log(`${err.code}: ${err.message}`);
+    }
+    log(`opened, ${await doc.pageCount} page(s)`);
+    for (const b of ["go", "hl"]) document.getElementById(b).disabled = false;
+    await show();
+  };
+  document.getElementById("go").onclick = async () => {
+    const { paragraphs } = await doc.analyzePage(0);
+    const p = paragraphs.find((x) => x.text.trim());
+    const r = await doc.editParagraph({ ...p, page: 0, ids: [p.id], runs: [{ text: "Edited in a Web Worker.", style: p.runs[0].style }] });
+    log(`changed pages: ${r.changedPages}`);
+    await show();
+    const out = await doc.save();
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([out], { type: "application/pdf" })), download: "edited.pdf" });
+    a.click();
+  };
+  document.getElementById("hl").onclick = async () => {
+    const hits = await doc.findText("the", { wholeWord: true, pages: [0], max: 50 });
+    for (const m of hits.matches) await doc.addAnnotation(m.page, { type: "highlight", quads: m.rects });
+    log(`${hits.matches.length} highlight(s)`);
+    await show();
+  };
+</script>
